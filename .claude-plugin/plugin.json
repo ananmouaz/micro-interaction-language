@@ -1,0 +1,10 @@
+{
+  "name": "micro-interaction-language",
+  "version": "1.0.0",
+  "description": "Define one micro-interaction language (motion tokens, haptics, loading, validation, undo, confirm and success patterns) that every screen of your app follows. Suggests a style from your codebase or interviews you, then writes the spec, token files and an audit.",
+  "author": { "name": "Mouaz Anan", "url": "https://github.com/ananmouaz" },
+  "homepage": "https://github.com/ananmouaz/micro-interaction-language",
+  "repository": "https://github.com/ananmouaz/micro-interaction-language",
+  "license": "MIT",
+  "keywords": ["motion", "micro-interactions", "design-system", "haptics", "animation", "ux", "ios", "android", "react-native", "flutter"]
+}

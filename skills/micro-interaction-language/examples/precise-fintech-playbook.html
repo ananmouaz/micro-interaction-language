@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Micro-Interaction Language Playbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column (720px) with wider "spec rows" where a demo sits beside its rule. */
+:root{
+  --bg:#F6F7F9; --surface:#FFFFFF; --surface-2:#EEF0F4; --line:#DDE1E8;
+  --fg:#0E1116; --muted:#5B6473; --accent:#2B59FF; --accent-soft:#E6ECFF;
+  --good:#0F8A4C; --good-soft:#E3F5EB; --bad:#D22F3C; --bad-soft:#FCE8EA; --warn:#B86E00;
+  --sk:#E7EAF0; --sk-hi:#F4F6F9;
+  --display:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  /* motion tokens */
+  --d-instant:90ms; --d-quick:160ms; --d-base:240ms; --d-slow:360ms; --d-deliberate:520ms;
+  --e-standard:cubic-bezier(.2,0,0,1); --e-enter:cubic-bezier(0,0,0,1); --e-exit:cubic-bezier(.3,0,1,1);
+  --e-spring:cubic-bezier(.34,1.36,.64,1);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B0D11; --surface:#14171D; --surface-2:#1B1F27; --line:#2A303B;
+  --fg:#ECEFF4; --muted:#98A1B0; --accent:#7193FF; --accent-soft:#1C2647;
+  --good:#3DCB82; --good-soft:#12291D; --bad:#FF6B76; --bad-soft:#331519; --warn:#F2A93B;
+  --sk:#1E222B; --sk-hi:#272C37; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B0D11; --surface:#14171D; --surface-2:#1B1F27; --line:#2A303B;
+  --fg:#ECEFF4; --muted:#98A1B0; --accent:#7193FF; --accent-soft:#1C2647;
+  --good:#3DCB82; --good-soft:#12291D; --bad:#FF6B76; --bad-soft:#331519; --warn:#F2A93B;
+  --sk:#1E222B; --sk-hi:#272C37; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15.5px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:1040px;margin:0 auto}
+.col{max-width:720px}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.05;font-weight:700}
+h2{font-size:1.65rem;line-height:1.2;font-weight:650}
+h3{font-size:1.08rem;font-weight:600;letter-spacing:-.01em}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:1.12rem;color:var(--muted);max-width:62ch}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.86em}
+code{background:var(--surface-2);padding:.08em .35em;border-radius:5px}
+.muted{color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header.top{padding-block:56px 32px;display:grid;gap:18px;border-bottom:1px solid var(--line)}
+.verdict{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;max-width:760px}
+.verdict strong{color:var(--fg)}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;padding-top:6px}
+nav.toc a{font-size:.85rem;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line);
+  padding:5px 11px;border-radius:999px;transition:background var(--d-quick) var(--e-standard)}
+nav.toc a:hover{background:var(--surface-2)}
+
+section{padding-block:56px 8px;display:grid;gap:22px}
+section > .head{display:grid;gap:8px}
+
+/* findings */
+.findings{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.finding{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:8px;align-content:start}
+.finding .apps{font-size:.82rem;color:var(--muted)}
+.finding .apps a{color:var(--muted)}
+.tag{display:inline-block;font-family:var(--mono);font-size:.7rem;padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);width:max-content}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}
+
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:620px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.play{font:inherit;font-size:.78rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:7px;padding:3px 9px;cursor:pointer}
+.track{position:relative;height:22px;width:160px;background:var(--surface-2);border-radius:999px}
+.track i{position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--accent)}
+
+/* principles */
+.principles{display:grid;gap:0;border-top:1px solid var(--line)}
+.pr{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.pr .n{font-family:var(--mono);color:var(--accent);font-size:.9rem;padding-top:2px}
+.pr p{color:var(--muted);margin-top:3px}
+
+/* pattern rows */
+.pattern{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;background:var(--surface);
+  border:1px solid var(--line);border-radius:14px;padding:22px}
+@media (max-width:760px){.pattern{grid-template-columns:1fr}}
+.spec{display:grid;gap:10px;align-content:start;min-width:0}
+.spec ul{margin:0;padding-left:18px;color:var(--fg)}
+.spec li{margin:2px 0}
+.spec .ref{font-size:.82rem;color:var(--muted)}
+.kv{display:flex;flex-wrap:wrap;gap:6px}
+.kv span{font-family:var(--mono);font-size:.72rem;background:var(--surface-2);border-radius:6px;padding:2px 7px;color:var(--muted)}
+.kv b{color:var(--fg);font-weight:500}
+.stage{background:var(--surface-2);border-radius:12px;min-height:220px;display:grid;place-items:center;padding:22px;position:relative;overflow:hidden;min-width:0}
+.stage .hint{position:absolute;left:12px;bottom:8px;font-size:.72rem;color:var(--muted);font-family:var(--mono)}
+.phone{width:100%;max-width:300px;background:var(--surface);border-radius:20px;border:1px solid var(--line);padding:16px;display:grid;gap:12px;position:relative;overflow:hidden}
+
+/* demo: buttons */
+.btn{font:inherit;font-weight:600;font-size:.95rem;border:0;border-radius:999px;padding:13px 20px;cursor:pointer;
+  background:var(--fg);color:var(--bg);transition:transform var(--d-instant) var(--e-standard),background var(--d-quick) var(--e-standard),opacity var(--d-quick);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;position:relative}
+.btn:active{transform:scale(.97)}
+.btn.secondary{background:var(--surface-2);color:var(--fg)}
+.btn.danger{background:var(--bad);color:#fff}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.38;cursor:not-allowed;transform:none}
+.btn.loading{pointer-events:none}
+.btn .lbl{transition:opacity var(--d-quick)}
+.spinner{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn.ok{background:var(--good);color:#fff}
+.check path{stroke-dasharray:24;stroke-dashoffset:24;animation:draw var(--d-base) var(--e-enter) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* demo: tiles press */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:300px}
+.tile{font:inherit;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 10px;color:var(--fg);cursor:pointer;
+  display:grid;gap:6px;justify-items:center;font-size:.86rem;font-weight:500;transition:transform var(--d-instant) var(--e-standard),background var(--d-quick)}
+.tile:active{transform:scale(.96);background:var(--surface-2)}
+.tile svg{width:20px;height:20px;color:var(--accent)}
+.tile[aria-pressed="true"]{background:var(--accent-soft);border-color:transparent}
+.tile[aria-pressed="true"] svg{color:var(--accent)}
+
+/* toggle */
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.92rem}
+.switch{appearance:none;width:51px;height:31px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;flex:none;
+  transition:background var(--d-quick) var(--e-standard)}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform var(--d-base) var(--e-spring)}
+.switch:checked{background:var(--good)}
+.switch:checked::after{transform:translateX(20px)}
+.cardmini{height:120px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#0E1116);transition:filter var(--d-slow) var(--e-standard);position:relative}
+.cardmini.frozen{filter:grayscale(1) brightness(.85)}
+.cardmini .frost{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:600;font-size:.85rem;opacity:0;transition:opacity var(--d-base) var(--e-standard)}
+.cardmini.frozen .frost{opacity:1}
+
+/* skeleton */
+.sk{background:linear-gradient(90deg,var(--sk) 0%,var(--sk-hi) 50%,var(--sk) 100%);background-size:200% 100%;animation:shimmer 1.4s linear infinite;border-radius:8px}
+@keyframes shimmer{from{background-position:150% 0}to{background-position:-50% 0}}
+.txrow{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:600;background:var(--surface-2)}
+.txrow .t1{font-size:.88rem;font-weight:500;line-height:1.2}
+.txrow .t2{font-size:.75rem;color:var(--muted)}
+.txrow .amt{font-family:var(--mono);font-size:.85rem;font-variant-numeric:tabular-nums}
+.fadein{animation:fadeup var(--d-base) var(--e-enter) both}
+@keyframes fadeup{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* balance */
+.bal{font-family:var(--display);font-size:2.4rem;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;text-align:center}
+.bal small{font-size:1.2rem;color:var(--muted)}
+.delta{text-align:center;font-size:.8rem;font-family:var(--mono);min-height:1.2em}
+
+/* validation */
+.field{display:grid;gap:5px}
+.field label{font-size:.78rem;color:var(--muted)}
+.input{font:inherit;font-size:.95rem;width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);
+  transition:border-color var(--d-quick) var(--e-standard),background var(--d-quick)}
+.input:focus{outline:none;border-color:var(--accent)}
+.field.err .input{border-color:var(--bad);background:var(--bad-soft)}
+.field.ok .input{border-color:var(--good)}
+.msg{font-size:.78rem;min-height:1.2em;display:flex;gap:6px;align-items:center}
+.field.err .msg{color:var(--bad)}
+.field.ok .msg{color:var(--good)}
+.shake{animation:shake 280ms var(--e-standard)}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.helper{font-size:.78rem;color:var(--muted);text-align:center}
+
+/* toast */
+.list{display:grid;gap:2px}
+.item{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);font-size:.88rem;
+  transition:opacity var(--d-quick) var(--e-exit),transform var(--d-base) var(--e-standard),max-height var(--d-base) var(--e-standard);max-height:60px;overflow:hidden}
+.item.gone{opacity:0;transform:translateX(-24px);max-height:0;padding-block:0;border-bottom-width:0}
+.item button{font:inherit;font-size:.78rem;border:0;background:none;color:var(--bad);cursor:pointer;padding:4px 6px;border-radius:6px}
+.toast{position:absolute;left:12px;right:12px;bottom:12px;background:var(--fg);color:var(--bg);border-radius:12px;padding:11px 14px;
+  display:flex;justify-content:space-between;align-items:center;font-size:.85rem;transform:translateY(130%);opacity:0;
+  transition:transform var(--d-base) var(--e-enter),opacity var(--d-quick)}
+.toast.show{transform:none;opacity:1}
+.toast button{font:inherit;font-weight:600;font-size:.85rem;background:none;border:0;color:var(--accent);cursor:pointer}
+.toast .bar{position:absolute;left:14px;right:14px;bottom:5px;height:2px;border-radius:2px;background:color-mix(in srgb,var(--bg) 25%,transparent);transform-origin:left}
+
+/* tracker */
+.steps{display:grid;gap:0}
+.step{display:grid;grid-template-columns:22px 1fr;gap:10px;position:relative;padding-bottom:14px}
+.step:last-child{padding-bottom:0}
+.step::before{content:"";position:absolute;left:10px;top:22px;bottom:0;width:2px;background:var(--line)}
+.step:last-child::before{display:none}
+.step.done::before{background:var(--good)}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;
+  transition:background var(--d-base) var(--e-standard),border-color var(--d-base)}
+.step.done .dot{background:var(--good);border-color:var(--good)}
+.step.active .dot{border-color:var(--accent);box-shadow:0 0 0 0 var(--accent);animation:pulse 1.6s var(--e-standard) infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 45%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
+.step .s1{font-size:.88rem;font-weight:500;line-height:1.3}
+.step .s2{font-size:.75rem;color:var(--muted)}
+.step:not(.done):not(.active) .s1{color:var(--muted)}
+
+/* sheet */
+.scrim{position:absolute;inset:0;background:rgba(5,8,15,.45);opacity:0;pointer-events:none;transition:opacity var(--d-base) var(--e-standard)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:20px 20px 0 0;padding:10px 16px 16px;display:grid;gap:10px;
+  transform:translateY(105%);transition:transform var(--d-slow) var(--e-enter)}
+.sheet .grab{width:36px;height:5px;border-radius:3px;background:var(--line);justify-self:center}
+.open .scrim{opacity:1;pointer-events:auto}
+.open .sheet{transform:none}
+.closing .sheet{transition:transform var(--d-base) var(--e-exit)}
+.sheet p{font-size:.82rem;color:var(--muted);text-align:center}
+.sheet h3{text-align:center}
+
+/* success */
+.success{display:grid;justify-items:center;gap:8px;text-align:center;padding:12px 0}
+.ring{width:64px;height:64px;border-radius:50%;background:var(--good-soft);display:grid;place-items:center;transform:scale(.6);opacity:0}
+.success.go .ring{animation:pop var(--d-slow) var(--e-spring) forwards}
+.success .t{opacity:0}
+.success.go .t{animation:fadeup var(--d-base) var(--e-enter) forwards;animation-delay:180ms}
+.success.go .t2{animation-delay:260ms}
+@keyframes pop{to{transform:none;opacity:1}}
+
+/* checklists */
+.checks{display:grid;gap:8px}
+.checks label{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.92rem;cursor:pointer}
+.checks input{margin-top:4px;accent-color:var(--accent)}
+.score{font-family:var(--mono);font-size:.85rem}
+
+.callout{border-left:3px solid var(--accent);padding:4px 0 4px 14px;color:var(--muted);max-width:68ch}
+footer{padding-top:48px;color:var(--muted);font-size:.82rem;max-width:720px}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
+  .sk{animation:none}
+}
+</style>
+
+<div class="wrap">
+
+<header class="top">
+  <span class="eyebrow">Playbook · v1 · December 2026</span>
+  <h1>One motion language for every screen</h1>
+  <p class="lede">What Revolut, Wise, Monzo, Cash App, Slack and others do with micro-interactions, and a ready-to-adopt system so every page in your app moves, responds and confirms the same way.</p>
+  <div class="verdict"><strong>The finding in one line:</strong> enterprise-grade apps don't have more animation, they have <strong>fewer, repeated patterns</strong>. About ten interaction "words" (press, toggle, load, validate, confirm, succeed, undo, track, sheet, number change) each with one fixed look, timing and haptic, reused on every page.</div>
+  <nav class="toc" aria-label="Sections">
+    <a href="#research">What big apps do</a><a href="#principles">Principles</a><a href="#tokens">Motion tokens</a>
+    <a href="#patterns">The 10 patterns</a><a href="#consistency">Keeping pages consistent</a><a href="#rollout">Rollout</a><a href="#checklist">Review checklist</a>
+  </nav>
+</header>
+
+<!-- RESEARCH -->
+<section id="research">
+  <div class="head col">
+    <span class="eyebrow">01 · Research</span>
+    <h2>What big apps do today</h2>
+    <p class="muted">Based on Mobbin screens and flows from Revolut, Wise, Monzo, Starling, Cash App, Slack, X, Reddit, Wealthfront, TikTok, Shop, Swiggy and Google. Mobbin shows still frames, so the states below are observed; exact timings are not, and the token values later are a recommended standard.</p>
+  </div>
+  <div class="findings">
+    <div class="finding"><span class="tag">Pattern</span><h3>Every money action ends in a status, not a "done"</h3>
+      <p>Revolut shows "Transfer in progress · 1/3" with a pulsing active step. Wise lists timestamped steps ending in "Your transfer's complete". Klook splits "Payment successful" from "Confirming booking".</p>
+      <p class="apps"><a href="https://mobbin.com/flows/bd6a93e9-def6-4315-b58e-b24d337e5d41" target="_blank" rel="noopener">Revolut</a> · <a href="https://mobbin.com/flows/fa543ea2-2ac9-4172-ba87-239731b53716" target="_blank" rel="noopener">Wise</a> · <a href="https://mobbin.com/screens/efb6314b-2b0d-4371-998b-c78612e5db40" target="_blank" rel="noopener">Klook</a></p></div>
+    <div class="finding"><span class="tag">Pattern</span><h3>Review before commit, with a single strong button</h3>
+      <p>Revolut's "Review transfer" groups recipient, fees and total into cards, shows a trust warning, then one full-width "Send". The primary button never changes position across the flow.</p>
+      <p class="apps"><a href="https://mobbin.com/flows/c4a1fcdc-9763-40cb-8470-3ca850e88da2" target="_blank" rel="noopener">Revolut send flow</a></p></div>
+    <div class="finding"><span class="tag">Pattern</span><h3>Live feedback while typing</h3>
+      <p>Revolut detects the bank ("DBS BANK") under the SWIFT field as you type. Wise updates the received amount live and explains a disabled button: "Enter either amount to continue". TikTok ticks password rules one by one.</p>
+      <p class="apps"><a href="https://mobbin.com/flows/bd6a93e9-def6-4315-b58e-b24d337e5d41" target="_blank" rel="noopener">Revolut</a> · <a href="https://mobbin.com/flows/fa543ea2-2ac9-4172-ba87-239731b53716" target="_blank" rel="noopener">Wise</a> · <a href="https://mobbin.com/screens/d3aef37c-cebf-400b-bc9c-04db18d5ecd6" target="_blank" rel="noopener">TikTok</a></p></div>
+    <div class="finding"><span class="tag">Pattern</span><h3>Skeletons mirror the real layout</h3>
+      <p>Citi Bike, Swiggy, Shop and Waymo draw grey blocks in the exact shape of the content that will arrive: avatar circles, two text lines, card tiles. Google adds a soft shimmer.</p>
+      <p class="apps"><a href="https://mobbin.com/screens/157d2a19-df5e-4eb7-9cf4-0e134d591baa" target="_blank" rel="noopener">Swiggy</a> · <a href="https://mobbin.com/screens/400a3ae1-51e5-4f27-9f53-ec93b53f112f" target="_blank" rel="noopener">Citi Bike</a> · <a href="https://mobbin.com/screens/c18a51d4-44f9-445c-abac-10c3c384ad2e" target="_blank" rel="noopener">Google</a></p></div>
+    <div class="finding"><span class="tag">Pattern</span><h3>Reversible actions get a toast, irreversible ones get a sheet</h3>
+      <p>X mutes a thread and offers "Undo" in a top toast; Slack shows a brief "Removed from Later" HUD. Reddit, Copilot and Monzo ask first for deletes, with a red action and a safe "Keep goal" or "Go Back".</p>
+      <p class="apps"><a href="https://mobbin.com/screens/ed4a0353-637c-44de-89b8-4b7f681ac94d" target="_blank" rel="noopener">X</a> · <a href="https://mobbin.com/screens/1fccf734-9f0a-4130-8253-b3878a9d22f3" target="_blank" rel="noopener">Slack</a> · <a href="https://mobbin.com/screens/36e05f50-e9c1-4441-b367-fe6509204005" target="_blank" rel="noopener">Copilot</a></p></div>
+    <div class="finding"><span class="tag">Pattern</span><h3>Success is quiet in finance, loud in consumer</h3>
+      <p>Starling: a tinted check circle and "Done". Cash App: green check, one "Next". Compare Fresha's full-bleed gradient or Zip's banner. Enterprise feel comes from the restrained version.</p>
+      <p class="apps"><a href="https://mobbin.com/screens/e217cef6-f238-438b-af3c-f2547ef55fb4" target="_blank" rel="noopener">Starling</a> · <a href="https://mobbin.com/screens/e72c939a-8ea6-43b8-bcc2-abef1e0af3aa" target="_blank" rel="noopener">Cash App</a> · <a href="https://mobbin.com/screens/cb1ddfe7-d12b-4f9b-b3e3-014e55eafbaa" target="_blank" rel="noopener">Fresha</a></p></div>
+    <div class="finding"><span class="tag">Pattern</span><h3>Sensitive data is hidden, revealed on purpose</h3>
+      <p>Monzo masks card number and CVC behind "Reveal", and places "Freeze card" as a one-tap tile beside the card. State changes show on the card itself.</p>
+      <p class="apps"><a href="https://mobbin.com/screens/cd94cb0a-da6f-4399-96ca-92f52feeacd2" target="_blank" rel="noopener">Monzo card</a></p></div>
+    <div class="finding"><span class="tag bad">Anti-pattern</span><h3>Vague or mixed signals</h3>
+      <p>OpenTable says "Please correct the highlighted field" instead of what is wrong (Wealthfront names each problem). Perplexity shows a skeleton and a spinner at once. Both feel less trustworthy.</p>
+      <p class="apps"><a href="https://mobbin.com/screens/a8335435-a55c-4b94-821d-c088bdbab61b" target="_blank" rel="noopener">OpenTable</a> · <a href="https://mobbin.com/screens/0ae32a6c-4925-4e04-9e01-37d0de7d1480" target="_blank" rel="noopener">Wealthfront</a> · <a href="https://mobbin.com/screens/87df2e24-7e21-47fd-a781-8e676194fa72" target="_blank" rel="noopener">Perplexity</a></p></div>
+  </div>
+</section>
+
+<!-- PRINCIPLES -->
+<section id="principles">
+  <div class="head col">
+    <span class="eyebrow">02 · Principles</span>
+    <h2>Five rules the whole team signs up to</h2>
+  </div>
+  <div class="principles col">
+    <div class="pr"><span class="n">P1</span><div><h3>Every touch answers within 100 ms</h3><p>Press state on touch-down, not on release. If the result takes longer, the control itself shows it is working.</p></div></div>
+    <div class="pr"><span class="n">P2</span><div><h3>One meaning, one motion</h3><p>"Success" always looks the same, on the payment page and the settings page. A new page may not invent its own toast, spinner or checkmark.</p></div></div>
+    <div class="pr"><span class="n">P3</span><div><h3>Motion explains, never decorates</h3><p>Things move to show where they came from, where they went, or what changed. If an animation explains nothing, delete it.</p></div></div>
+    <div class="pr"><span class="n">P4</span><div><h3>Confidence over celebration</h3><p>No confetti for routine actions. Celebrate only real milestones (first payment, goal reached). Calm motion signals a serious product.</p></div></div>
+    <div class="pr"><span class="n">P5</span><div><h3>Tokens, not numbers</h3><p>Nobody writes <code>300ms</code> or a custom curve in a screen. They pick <code>duration.base</code> and <code>ease.enter</code>. That is what keeps 50 pages in sync.</p></div></div>
+  </div>
+</section>
+
+<!-- TOKENS -->
+<section id="tokens">
+  <div class="head col">
+    <span class="eyebrow">03 · Foundations</span>
+    <h2>Motion tokens</h2>
+    <p class="muted">The only timing and easing values allowed in the app. Press play to feel each one.</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Token</th><th>Value</th><th>Use for</th><th>Feel it</th></tr></thead>
+    <tbody>
+      <tr><td><code>duration.instant</code></td><td class="num">90 ms</td><td>Press states, checkbox ticks, color changes</td><td><button class="play" data-d="90" data-e="standard">Play</button> <span class="track"><i></i></span></td></tr>
+      <tr><td><code>duration.quick</code></td><td class="num">160 ms</td><td>Fades, toggles, small icons, exits</td><td><button class="play" data-d="160" data-e="standard">Play</button> <span class="track"><i></i></span></td></tr>
+      <tr><td><code>duration.base</code></td><td class="num">240 ms</td><td>Default: toasts, list changes, content swap</td><td><button class="play" data-d="240" data-e="standard">Play</button> <span class="track"><i></i></span></td></tr>
+      <tr><td><code>duration.slow</code></td><td class="num">360 ms</td><td>Sheets, modals, page pushes, success mark</td><td><button class="play" data-d="360" data-e="enter">Play</button> <span class="track"><i></i></span></td></tr>
+      <tr><td><code>duration.deliberate</code></td><td class="num">520 ms</td><td>Number roll-ups, onboarding, rare milestones</td><td><button class="play" data-d="520" data-e="standard">Play</button> <span class="track"><i></i></span></td></tr>
+      <tr><td><code>ease.standard</code></td><td class="num">cubic-bezier(.2,0,0,1)</td><td>Things moving within the screen</td><td><button class="play" data-d="360" data-e="standard">Play</button> <span class="track"><i></i></span></td></tr>
+      <tr><td><code>ease.enter</code></td><td class="num">cubic-bezier(0,0,0,1)</td><td>Things arriving (fast start, soft landing)</td><td><button class="play" data-d="360" data-e="enter">Play</button> <span class="track"><i></i></span></td></tr>
+      <tr><td><code>ease.exit</code></td><td class="num">cubic-bezier(.3,0,1,1)</td><td>Things leaving (soft start, fast end). Exits run about 30% shorter than entries</td><td><button class="play" data-d="240" data-e="exit">Play</button> <span class="track"><i></i></span></td></tr>
+      <tr><td><code>ease.spring</code></td><td class="num">damping 0.8, response 0.35 s</td><td>Toggles, success mark, drag release. Slight overshoot, never bouncy</td><td><button class="play" data-d="360" data-e="spring">Play</button> <span class="track"><i></i></span></td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="tbl"><table>
+    <thead><tr><th>Token</th><th>Value</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td><code>scale.press</code></td><td class="num">0.97 (buttons) · 0.96 (cards)</td><td>Applied on touch-down to every tappable surface</td></tr>
+      <tr><td><code>distance.nudge</code></td><td class="num">4 px</td><td>Content fading in rises this far. Never more than 8 px</td></tr>
+      <tr><td><code>stagger.list</code></td><td class="num">30 ms, max 6 items</td><td>Only for first load of a list. Item 7+ appears with item 6</td></tr>
+      <tr><td><code>delay.spinner</code></td><td class="num">400 ms</td><td>Do not show any loader if the result arrives sooner</td></tr>
+      <tr><td><code>minimum.loader</code></td><td class="num">600 ms</td><td>Once a loader shows, keep it this long so it doesn't flash</td></tr>
+      <tr><td><code>toast.duration</code></td><td class="num">4 s · 6 s with Undo</td><td>Pause the timer while the finger is on the toast</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="tbl"><table>
+    <thead><tr><th>Haptic token</th><th>iOS</th><th>Android</th><th>Fires on</th></tr></thead>
+    <tbody>
+      <tr><td><code>haptic.select</code></td><td>UISelectionFeedbackGenerator</td><td>CLOCK_TICK</td><td>Picker, segmented control, slider detents</td></tr>
+      <tr><td><code>haptic.light</code></td><td>Impact .light</td><td>KEYBOARD_TAP</td><td>Toggle, freeze card, pull-to-refresh trigger</td></tr>
+      <tr><td><code>haptic.success</code></td><td>Notification .success</td><td>CONFIRM</td><td>Payment sent, verification passed. Never on simple saves</td></tr>
+      <tr><td><code>haptic.error</code></td><td>Notification .error</td><td>REJECT</td><td>Failed submit, wrong PIN. Paired with the field shake</td></tr>
+      <tr><td><code>haptic.warning</code></td><td>Notification .warning</td><td>LONG_PRESS</td><td>Opening a destructive confirm sheet</td></tr>
+    </tbody>
+  </table></div>
+  <p class="callout col">Budget: at most one haptic per user action, and none on scroll or passive updates. If two components want to vibrate for the same tap, the higher-level one wins.</p>
+</section>
+
+<!-- PATTERNS -->
+<section id="patterns">
+  <div class="head col">
+    <span class="eyebrow">04 · The vocabulary</span>
+    <h2>The 10 patterns</h2>
+    <p class="muted">Each pattern is one reusable component. Every demo below is live: tap it.</p>
+  </div>
+
+  <!-- 1 press -->
+  <div class="pattern">
+    <div class="spec">
+      <h3>1. Press</h3>
+      <ul><li>Scale to <code>scale.press</code> on touch-down over <code>duration.instant</code>.</li>
+        <li>Release returns with <code>ease.spring</code>.</li>
+        <li>Toggled tiles (like Monzo's "Freeze card") keep a tinted filled state, not just a color flash.</li>
+        <li>No ripples, glows or shadows on press. One response only.</li></ul>
+      <div class="kv"><span><b>dur</b> instant</span><span><b>ease</b> standard → spring</span><span><b>haptic</b> none</span></div>
+    </div>
+    <div class="stage">
+      <div class="tiles">
+        <button class="tile" aria-pressed="false" id="t-freeze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M4.9 6l14.2 12M4.9 18L19.1 6"/></svg>Freeze card</button>
+        <button class="tile" aria-pressed="false" id="t-reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Reveal PIN</button>
+      </div>
+      <span class="hint">press and hold</span>
+    </div>
+  </div>
+
+  <!-- 2 toggle -->
+  <div class="pattern">
+    <div class="spec">
+      <h3>2. Toggle with consequence</h3>
+      <ul><li>The switch moves with <code>ease.spring</code> over <code>duration.base</code>.</li>
+        <li>The thing it controls changes visibly at the same moment (here the card desaturates).</li>
+        <li>Optimistic: flip instantly, roll back with an error toast if the server refuses.</li></ul>
+      <div class="kv"><span><b>dur</b> base</span><span><b>ease</b> spring</span><span><b>haptic</b> light</span></div>
+      <p class="ref">Seen in: Monzo card controls</p>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="cardmini" id="cardmini"><div class="frost">Card frozen</div></div>
+        <div class="row"><label for="sw-freeze">Freeze card</label><input type="checkbox" class="switch" id="sw-freeze"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 async button -->
+  <div class="pattern">
+    <div class="spec">
+      <h3>3. Async button</h3>
+      <ul><li>The button that started the work shows the progress. No full-screen spinner for actions under 3 s.</li>
+        <li>Width is locked so the layout doesn't jump; label crossfades to spinner.</li>
+        <li>On success it turns green with a drawn check for 1 s, then the next screen.</li>
+        <li>Disabled buttons always say why nearby (Wise: "Enter either amount to continue").</li></ul>
+      <div class="kv"><span><b>dur</b> quick → base</span><span><b>loader delay</b> 400 ms</span><span><b>haptic</b> success</span></div>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <button class="btn block" id="b-async"><span class="lbl">Send €250.00</span></button>
+        <p class="helper">Arrives today · No fees</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 skeleton -->
+  <div class="pattern">
+    <div class="spec">
+      <h3>4. Loading: skeleton, then content</h3>
+      <ul><li>Skeletons copy the exact shape of what will load. Never a generic box.</li>
+        <li>One shimmer direction (left to right, 1.4 s) used everywhere.</li>
+        <li>Content replaces it with a 4 px rise and fade over <code>duration.base</code>, rows staggered 30 ms.</li>
+        <li>Never show a skeleton and a spinner at the same time.</li></ul>
+      <div class="kv"><span><b>dur</b> base</span><span><b>stagger</b> 30 ms</span><span><b>haptic</b> none</span></div>
+      <p class="ref">Seen in: Swiggy, Citi Bike, Shop, Google</p>
+    </div>
+    <div class="stage">
+      <div class="phone" id="sk-box" aria-live="polite"></div>
+      <button class="play" id="sk-reload" style="position:absolute;right:12px;top:12px">Reload</button>
+    </div>
+  </div>
+
+  <!-- 5 number -->
+  <div class="pattern">
+    <div class="spec">
+      <h3>5. Number change</h3>
+      <ul><li>Money and counts never jump. They roll to the new value over <code>duration.deliberate</code> with tabular digits so nothing shifts sideways.</li>
+        <li>A short delta label ("+€120.00") fades in with semantic color, then fades out after 2 s.</li>
+        <li>Cents rendered smaller, like Monzo and Revolut balances.</li></ul>
+      <div class="kv"><span><b>dur</b> deliberate</span><span><b>ease</b> standard</span><span><b>haptic</b> none</span></div>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <span class="eyebrow" style="text-align:center">Main account · EUR</span>
+        <div class="bal" id="bal" aria-live="polite">€1,042<small>.16</small></div>
+        <div class="delta" id="delta"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button class="btn secondary" id="b-in">Add €120</button>
+          <button class="btn secondary" id="b-out">Pay €38.50</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 validation -->
+  <div class="pattern">
+    <div class="spec">
+      <h3>6. Inline validation</h3>
+      <ul><li>Validate on blur first. After the first error, re-check on every keystroke so the error clears the moment it is fixed.</li>
+        <li>The message names the problem and the fix, under the field. Never "correct the highlighted field".</li>
+        <li>On submit with errors: the first bad field shakes once (280 ms) and gets focus, plus <code>haptic.error</code>.</li>
+        <li>Positive confirmation where it adds trust: Revolut shows the bank name once a SWIFT code is valid.</li></ul>
+      <div class="kv"><span><b>dur</b> quick</span><span><b>shake</b> 280 ms, 5 px</span><span><b>haptic</b> error</span></div>
+      <p class="ref">Seen in: Wealthfront, TikTok, Revolut</p>
+    </div>
+    <div class="stage">
+      <form class="phone" id="f-iban" novalidate>
+        <div class="field" id="fld">
+          <label for="iban">IBAN</label>
+          <input class="input" id="iban" autocomplete="off" placeholder="DE89 3704 0044 0532 0130 00">
+          <div class="msg" id="iban-msg" aria-live="polite"></div>
+        </div>
+        <button class="btn block" type="submit">Continue</button>
+      </form>
+      <span class="hint">try "DE89 3704 0044 0532 0130 00"</span>
+    </div>
+  </div>
+
+  <!-- 7 toast undo -->
+  <div class="pattern">
+    <div class="spec">
+      <h3>7. Reversible action: toast with Undo</h3>
+      <ul><li>If it can be undone, do it immediately and offer Undo. Don't ask first.</li>
+        <li>The row collapses (opacity out with <code>ease.exit</code>, height closes with <code>ease.standard</code>).</li>
+        <li>Toast enters from the bottom over <code>duration.base</code>, stays 6 s, one toast at a time (a new one replaces the old).</li>
+        <li>Undo restores the row in its old place.</li></ul>
+      <div class="kv"><span><b>dur</b> base</span><span><b>life</b> 6 s</span><span><b>haptic</b> none</span></div>
+      <p class="ref">Seen in: X, Slack</p>
+    </div>
+    <div class="stage" style="align-items:start">
+      <div class="phone" style="min-height:250px">
+        <div class="list" id="list"></div>
+        <div class="toast" id="toast" role="status"><span id="toast-txt"></span><button id="undo">Undo</button><span class="bar" id="toast-bar"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8 destructive sheet -->
+  <div class="pattern">
+    <div class="spec">
+      <h3>8. Irreversible action: confirm sheet</h3>
+      <ul><li>Only for actions that truly can't be undone (close account, delete card, cancel transfer).</li>
+        <li>Bottom sheet rises over <code>duration.slow</code> with <code>ease.enter</code>; leaves faster with <code>ease.exit</code>.</li>
+        <li>Title is a question, body states the consequence, the safe option names what you keep ("Keep card").</li>
+        <li>Red is reserved for this button only, across the whole app.</li></ul>
+      <div class="kv"><span><b>in</b> slow</span><span><b>out</b> base</span><span><b>haptic</b> warning</span></div>
+      <p class="ref">Seen in: Reddit, Copilot, Monzo</p>
+    </div>
+    <div class="stage" id="sheet-stage" style="min-height:300px">
+      <button class="btn danger" id="b-del">Delete virtual card</button>
+      <div class="scrim" id="scrim"></div>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t" id="sheet">
+        <span class="grab"></span>
+        <h3 id="sh-t">Delete "Groceries" card?</h3>
+        <p>Subscriptions using this card will fail. You can't get this card number back.</p>
+        <button class="btn danger block" id="sh-yes">Delete card</button>
+        <button class="btn secondary block" id="sh-no">Keep card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9 success -->
+  <div class="pattern">
+    <div class="spec">
+      <h3>9. Success moment</h3>
+      <ul><li>Tinted circle pops in with <code>ease.spring</code>, check draws in, title follows 180 ms later.</li>
+        <li>Says what happened in numbers ("€250.00 sent to Sam Lee"), then one next step.</li>
+        <li>For transfers, success hands off to the status tracker (pattern 10). Don't claim "done" if it isn't.</li>
+        <li>Confetti only for milestones defined in this playbook.</li></ul>
+      <div class="kv"><span><b>dur</b> slow</span><span><b>ease</b> spring</span><span><b>haptic</b> success</span></div>
+      <p class="ref">Seen in: Starling, Cash App</p>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="success" id="succ">
+          <div class="ring"><svg class="check" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--good)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+          <h3 class="t">€250.00 sent</h3>
+          <p class="t t2 muted" style="font-size:.85rem">to Sam Lee · arriving today</p>
+        </div>
+        <button class="btn secondary block" id="b-succ">Replay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10 tracker -->
+  <div class="pattern">
+    <div class="spec">
+      <h3>10. Status tracker</h3>
+      <ul><li>Any process longer than a few seconds shows its steps: done (filled), active (pulsing ring), upcoming (muted).</li>
+        <li>The connecting line fills as each step completes, over <code>duration.base</code>.</li>
+        <li>Every step has an estimate or a timestamp. Header shows "Step 2 of 3".</li>
+        <li>Same component for transfers, KYC checks, card delivery and support tickets.</li></ul>
+      <div class="kv"><span><b>dur</b> base</span><span><b>pulse</b> 1.6 s loop</span><span><b>haptic</b> success on final step</span></div>
+      <p class="ref">Seen in: Revolut, Wise</p>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <span class="eyebrow" id="tr-h">Transfer in progress · 1 of 3</span>
+        <div class="steps" id="steps"></div>
+        <button class="btn secondary block" id="b-step">Advance</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONSISTENCY -->
+<section id="consistency">
+  <div class="head col">
+    <span class="eyebrow">05 · Governance</span>
+    <h2>Keeping every page consistent</h2>
+    <p class="muted">The patterns only work if each user moment maps to exactly one of them. This is the lookup table designers and engineers use instead of deciding per page.</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>When the user…</th><th>Use pattern</th><th>Never use</th></tr></thead>
+    <tbody>
+      <tr><td>Taps anything</td><td>1 Press</td><td>Ripples, glows, custom scale values</td></tr>
+      <tr><td>Turns a setting on/off</td><td>2 Toggle, optimistic</td><td>Save button for a single setting</td></tr>
+      <tr><td>Submits a form or payment</td><td>3 Async button → 9 Success</td><td>Full-screen blocking spinner</td></tr>
+      <tr><td>Opens a screen with remote data</td><td>4 Skeleton</td><td>Spinner in the middle of a blank page</td></tr>
+      <tr><td>Sees a balance or count change</td><td>5 Number roll</td><td>Instant jump, or flashing color</td></tr>
+      <tr><td>Types into a field</td><td>6 Inline validation</td><td>Alert dialogs for field errors</td></tr>
+      <tr><td>Archives, hides, mutes, removes from list</td><td>7 Toast with Undo</td><td>"Are you sure?" dialog</td></tr>
+      <tr><td>Deletes or cancels something permanent</td><td>8 Confirm sheet</td><td>Toast, or a centered system alert</td></tr>
+      <tr><td>Starts a multi-step backend process</td><td>10 Status tracker</td><td>A success screen that claims it's finished</td></tr>
+      <tr><td>Navigates forward / back</td><td>Platform push (slow, enter / base, exit)</td><td>Custom page transitions per feature</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="findings">
+    <div class="finding"><h3>One owner</h3><p>A single "motion owner" (design-system team) approves any new pattern. Feature teams can request one, never ship one alone.</p></div>
+    <div class="finding"><h3>Components, not specs</h3><p>Each pattern ships as a code component (<code>&lt;AsyncButton&gt;</code>, <code>useToast()</code>, <code>&lt;StatusTracker&gt;</code>) with the tokens baked in. Engineers can't pick a duration.</p></div>
+    <div class="finding"><h3>Lint the leftovers</h3><p>A lint rule flags raw ms values, custom bezier curves, and direct haptic calls outside the design-system package.</p></div>
+    <div class="finding"><h3>Figma mirrors code</h3><p>The Figma library has the same 10 patterns as prototype components, with token names in the layer names, so handoff uses the same words.</p></div>
+  </div>
+</section>
+
+<!-- ROLLOUT -->
+<section id="rollout">
+  <div class="head col">
+    <span class="eyebrow">06 · Rollout</span>
+    <h2>Rolling it out</h2>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Week</th><th>Step</th><th>Output</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>Audit: record every screen, list each interaction against the 10 patterns</td><td>Spreadsheet of deviations per screen</td></tr>
+      <tr><td class="num">1–2</td><td>Ship tokens (motion, haptic) in the design-system package and in Figma</td><td><code>motion.ts</code>, <code>haptics.ts</code>, Figma variables</td></tr>
+      <tr><td class="num">2–4</td><td>Build the 10 components, highest-traffic first: Press, Async button, Skeleton, Toast</td><td>Components with Storybook demos</td></tr>
+      <tr><td class="num">4–6</td><td>Migrate the top 5 flows (home, send money, card, onboarding, settings)</td><td>Before/after screen recordings</td></tr>
+      <tr><td class="num">6+</td><td>Turn on the lint rule as an error; add the checklist below to PR templates</td><td>No new drift</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- CHECKLIST -->
+<section id="checklist">
+  <div class="head col">
+    <span class="eyebrow">07 · Review</span>
+    <h2>Screen review checklist</h2>
+    <p class="muted">Run this on any new or changed screen before it ships. Ticks are kept only in this browser.</p>
+  </div>
+  <div class="checks col" id="checks"></div>
+  <p class="score col" id="score"></p>
+  <div><button class="play" id="reset-checks">Reset checklist</button></div>
+</section>
+
+<footer>Research via Mobbin (iOS screens and flows, accessed 1 December 2026). Timing, easing and haptic values are recommended standards aligned with Apple HIG and Material motion guidance, not measurements of the apps named. App names are cited as examples only.</footer>
+</div>
+
+<script>
+(function(){
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const E = {standard:'cubic-bezier(.2,0,0,1)',enter:'cubic-bezier(0,0,0,1)',exit:'cubic-bezier(.3,0,1,1)',spring:'cubic-bezier(.34,1.36,.64,1)'};
+
+  // token players
+  document.querySelectorAll('.play[data-d]').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const dot=b.nextElementSibling.querySelector('i');
+      const on=dot.dataset.on==='1';
+      dot.style.transition=`transform ${b.dataset.d}ms ${E[b.dataset.e]}`;
+      dot.style.transform=on?'translateX(0)':'translateX(138px)';
+      dot.dataset.on=on?'0':'1';
+    });
+  });
+
+  // press tiles
+  document.querySelectorAll('.tile').forEach(t=>t.addEventListener('click',()=>t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')==='true'?'false':'true')));
+
+  // toggle
+  const sw=document.getElementById('sw-freeze'), cm=document.getElementById('cardmini');
+  sw.addEventListener('change',()=>cm.classList.toggle('frozen',sw.checked));
+
+  // async button
+  const ab=document.getElementById('b-async');
+  const label=ab.innerHTML;
+  ab.addEventListener('click',()=>{
+    if(ab.classList.contains('loading')) return;
+    ab.style.width=ab.offsetWidth+'px';
+    ab.classList.add('loading');
+    const t=setTimeout(()=>{ab.innerHTML='<span class="spinner" aria-label="Sending"></span>';},400);
+    setTimeout(()=>{
+      clearTimeout(t);
+      ab.classList.add('ok');
+      ab.innerHTML='<svg class="check" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Sent';
+      setTimeout(()=>{ab.classList.remove('ok','loading');ab.innerHTML=label;ab.style.width='';},1600);
+    },1500);
+  });
+
+  // skeleton
+  const skBox=document.getElementById('sk-box');
+  const tx=[['SL','Sam Lee','Today · Transfer','−€250.00'],['NF','Netflix','Yesterday · Subscription','−€13.99'],['AC','Acme GmbH','28 Nov · Salary','+€3,420.00'],['RW','Rewe','27 Nov · Groceries','−€46.12']];
+  function skeleton(){
+    skBox.innerHTML=tx.map(()=>'<div class="txrow"><div class="sk" style="width:36px;height:36px;border-radius:50%"></div><div style="display:grid;gap:6px"><div class="sk" style="height:10px;width:70%"></div><div class="sk" style="height:8px;width:45%"></div></div><div class="sk" style="height:10px;width:56px"></div></div>').join('');
+    setTimeout(()=>{
+      skBox.innerHTML=tx.map((r,i)=>`<div class="txrow fadein" style="animation-delay:${i*30}ms"><div class="av">${r[0]}</div><div><div class="t1">${r[1]}</div><div class="t2">${r[2]}</div></div><div class="amt" style="color:${r[3][0]==='+'?'var(--good)':'var(--fg)'}">${r[3]}</div></div>`).join('');
+    },1600);
+  }
+  skeleton();
+  document.getElementById('sk-reload').addEventListener('click',skeleton);
+
+  // number roll
+  let bal=1042.16, raf;
+  const balEl=document.getElementById('bal'), dEl=document.getElementById('delta');
+  const fmt=v=>{const [i,c]=v.toFixed(2).split('.');return '€'+Number(i).toLocaleString('en-US')+'<small>.'+c+'</small>'};
+  function roll(delta){
+    const from=bal,to=bal+delta,dur=reduce?1:520,t0=performance.now();
+    bal=to; cancelAnimationFrame(raf);
+    dEl.textContent=(delta>0?'+':'−')+'€'+Math.abs(delta).toFixed(2);
+    dEl.style.color=delta>0?'var(--good)':'var(--muted)';
+    dEl.className='delta fadein';
+    clearTimeout(roll.t); roll.t=setTimeout(()=>{dEl.textContent=''},2200);
+    (function f(now){const p=Math.min(1,(now-t0)/dur);const e=1-Math.pow(1-p,3);balEl.innerHTML=fmt(from+(to-from)*e);if(p<1)raf=requestAnimationFrame(f)})(t0);
+  }
+  document.getElementById('b-in').addEventListener('click',()=>roll(120));
+  document.getElementById('b-out').addEventListener('click',()=>roll(-38.5));
+
+  // validation (IBAN mod-97)
+  const iban=document.getElementById('iban'), fld=document.getElementById('fld'), msg=document.getElementById('iban-msg');
+  let touched=false;
+  function check(){
+    const v=iban.value.replace(/\s+/g,'').toUpperCase();
+    if(!v) return {ok:false,m:'Enter the IBAN, it starts with 2 letters like DE.'};
+    if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(v)) return {ok:false,m:'An IBAN is 2 letters, 2 digits, then up to 30 letters or digits.'};
+    const r=(v.slice(4)+v.slice(0,4)).replace(/[A-Z]/g,c=>c.charCodeAt(0)-55);
+    let m=0; for(const ch of r) m=(m*10+ +ch)%97;
+    if(m!==1) return {ok:false,m:'This IBAN has a typo. Check the digits against your bank statement.'};
+    return {ok:true,m:v.startsWith('DE')?'Commerzbank · Germany':'IBAN looks right'};
+  }
+  function paint(){const r=check();fld.classList.toggle('err',!r.ok);fld.classList.toggle('ok',r.ok);msg.textContent=(r.ok?'✓ ':'')+r.m;return r}
+  iban.addEventListener('blur',()=>{if(iban.value){touched=true;paint()}});
+  iban.addEventListener('input',()=>{if(touched)paint()});
+  document.getElementById('f-iban').addEventListener('submit',e=>{
+    e.preventDefault();touched=true;const r=paint();
+    if(!r.ok){fld.classList.remove('shake');void fld.offsetWidth;fld.classList.add('shake');iban.focus();}
+  });
+
+  // toast + undo
+  const listEl=document.getElementById('list'), toast=document.getElementById('toast'), ttxt=document.getElementById('toast-txt'), bar=document.getElementById('toast-bar');
+  const names=['Netflix · €13.99/mo','Spotify · €10.99/mo','iCloud+ · €2.99/mo','Gym · €29.00/mo'];
+  let last=null, timer;
+  function renderList(){listEl.innerHTML=names.map((n,i)=>`<div class="item" data-i="${i}"><span>${n}</span><button aria-label="Hide ${n}">Hide</button></div>`).join('')}
+  renderList();
+  listEl.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    const row=b.parentElement; row.classList.add('gone'); last=row;
+    ttxt.textContent='Subscription hidden';
+    toast.classList.add('show');
+    bar.style.transition='none';bar.style.transform='scaleX(1)';void bar.offsetWidth;
+    bar.style.transition='transform 6s linear';bar.style.transform='scaleX(0)';
+    clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove('show'),6000);
+  });
+  document.getElementById('undo').addEventListener('click',()=>{
+    if(last) last.classList.remove('gone'); last=null;
+    clearTimeout(timer); toast.classList.remove('show');
+  });
+
+  // sheet
+  const stage=document.getElementById('sheet-stage'), bDel=document.getElementById('b-del');
+  function openSheet(){stage.classList.remove('closing');stage.classList.add('open');document.getElementById('sh-no').focus()}
+  function closeSheet(msg){stage.classList.add('closing');stage.classList.remove('open');if(msg){bDel.textContent=msg;setTimeout(()=>bDel.textContent='Delete virtual card',2000)}bDel.focus()}
+  bDel.addEventListener('click',openSheet);
+  document.getElementById('scrim').addEventListener('click',()=>closeSheet());
+  document.getElementById('sh-no').addEventListener('click',()=>closeSheet());
+  document.getElementById('sh-yes').addEventListener('click',()=>closeSheet('Card deleted'));
+  stage.addEventListener('keydown',e=>{if(e.key==='Escape'&&stage.classList.contains('open'))closeSheet()});
+
+  // success
+  const succ=document.getElementById('succ');
+  function playSucc(){succ.classList.remove('go');const p=succ.querySelector('.check path');p.style.animation='none';void succ.offsetWidth;p.style.animation='';succ.classList.add('go')}
+  setTimeout(playSucc,300);
+  document.getElementById('b-succ').addEventListener('click',playSucc);
+
+  // tracker
+  const stepsData=[['In review','est. today, 16:09'],['Leaving your bank','est. today'],['Arrived at Sam Lee\'s bank','est. today']];
+  let cur=0; const stepsEl=document.getElementById('steps'), trH=document.getElementById('tr-h');
+  function renderSteps(){
+    stepsEl.innerHTML=stepsData.map((s,i)=>{
+      const cls=i<cur?'done':(i===cur?'active':'');
+      const ic=i<cur?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'';
+      return `<div class="step ${cls}"><span class="dot">${ic}</span><div><div class="s1">${s[0]}</div><div class="s2">${i<cur?'done':s[1]}</div></div></div>`}).join('');
+    trH.textContent=cur>=stepsData.length?'Transfer complete':`Transfer in progress · ${cur+1} of ${stepsData.length}`;
+    document.getElementById('b-step').textContent=cur>=stepsData.length?'Start over':'Advance';
+  }
+  renderSteps();
+  document.getElementById('b-step').addEventListener('click',()=>{cur=cur>=stepsData.length?0:cur+1;renderSteps()});
+
+  // checklist
+  const items=['Every tappable element uses the shared Press component','No raw ms values or custom curves in the screen code','Remote data loads with a skeleton shaped like the content','Every disabled button explains why next to it','Field errors say what is wrong and how to fix it','Reversible actions use toast + Undo, not a confirm dialog','Red appears only on destructive confirm buttons','At most one haptic per user action','Success screens state the amount or result, plus one next step','Long processes use the Status tracker','Reduced-motion setting replaces movement with fades','Screen recorded and compared to the pattern demos'];
+  const KEY='mil-checks';
+  let saved=[]; try{saved=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+  const box=document.getElementById('checks'), score=document.getElementById('score');
+  box.innerHTML=items.map((t,i)=>`<label for="c${i}"><input type="checkbox" id="c${i}" ${saved.includes(i)?'checked':''}><span>${t}</span></label>`).join('');
+  function upd(){const on=[...box.querySelectorAll('input')].map((c,i)=>c.checked?i:-1).filter(i=>i>=0);
+    score.textContent=`${on.length} of ${items.length} checks passed`+(on.length===items.length?' · ready to ship':'');
+    try{localStorage.setItem(KEY,JSON.stringify(on))}catch(e){}}
+  box.addEventListener('change',upd); upd();
+  document.getElementById('reset-checks').addEventListener('click',()=>{box.querySelectorAll('input').forEach(c=>c.checked=false);upd()});
+})();
+</script>

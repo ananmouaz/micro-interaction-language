@@ -1,0 +1,16 @@
+{
+  "name": "micro-interaction-language",
+  "description": "One micro-interaction language for your whole app: motion tokens, haptics and shared interaction patterns.",
+  "owner": {
+    "name": "Mouaz Anan",
+    "url": "https://github.com/ananmouaz"
+  },
+  "plugins": [
+    {
+      "name": "micro-interaction-language",
+      "source": "./",
+      "description": "Define one micro-interaction language that every screen of your app follows: motion tokens, haptics and 10 shared patterns, written into your codebase.",
+      "version": "1.0.0"
+    }
+  ]
+}
