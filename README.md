@@ -1,6 +1,8 @@
 # Micro-Interaction Language
 
-A Claude Code skill that gives your app **one** micro-interaction language: every screen presses, loads, validates, confirms, succeeds and fails the same way.
+[![skills.sh](https://skills.sh/b/ananmouaz/micro-interaction-language)](https://skills.sh/ananmouaz/micro-interaction-language)
+
+An agent skill for Claude Code, Codex, GitHub Copilot, Cursor and Gemini CLI that gives your app **one** micro-interaction language: every screen presses, loads, validates, confirms, succeeds and fails the same way.
 
 Polished apps like Revolut, Wise and Monzo don't use more animation than others. They use about ten patterns, each with one fixed timing, curve and haptic, repeated on every page. This skill brings that discipline to your app.
 
@@ -35,23 +37,69 @@ Open [`examples/precise-fintech-playbook.html`](skills/micro-interaction-languag
 
 ## Install
 
-**As a plugin (recommended)**
+### Any agent: one command (recommended)
+
+```bash
+npx skills add ananmouaz/micro-interaction-language
+```
+
+The [skills CLI](https://skills.sh) detects which coding agents you use and installs the skill for each. Add `-g` to install for all your projects instead of the current one, or `-a <agent>` to pick agents (for example `-a codex -a cursor`).
+
+### Claude Code
 
 ```
 /plugin marketplace add ananmouaz/micro-interaction-language
 /plugin install micro-interaction-language@micro-interaction-language
 ```
 
-**As a plain skill**
+Or copy the folder manually:
 
 ```bash
 git clone https://github.com/ananmouaz/micro-interaction-language.git
 cp -r micro-interaction-language/skills/micro-interaction-language ~/.claude/skills/
 ```
 
+### OpenAI Codex
+
+```bash
+npx skills add ananmouaz/micro-interaction-language -a codex
+```
+
+Manual: copy `skills/micro-interaction-language` into `.agents/skills/` in your project, or `~/.codex/skills/` for every project.
+
+### GitHub Copilot (agent mode, Copilot CLI)
+
+```bash
+npx skills add ananmouaz/micro-interaction-language -a github-copilot
+```
+
+Manual: copy `skills/micro-interaction-language` into `.agents/skills/` or `.github/skills/` in your project, or `~/.copilot/skills/` for every project.
+
+### Cursor
+
+```bash
+npx skills add ananmouaz/micro-interaction-language -a cursor
+```
+
+Manual: copy `skills/micro-interaction-language` into `.agents/skills/` or `.cursor/skills/` in your project, or `~/.cursor/skills/` for every project.
+
+### Gemini CLI
+
+```bash
+npx skills add ananmouaz/micro-interaction-language -a gemini-cli
+```
+
+Manual: copy `skills/micro-interaction-language` into `.agents/skills/` or `.gemini/skills/` in your project, or `~/.gemini/skills/` for every project.
+
+### Any other AI
+
+The skill is plain Markdown. In a tool without skill support, attach or paste `SKILL.md` and the files in `references/` and say "follow SKILL.md for this app". Chat-only tools (no file access) can still write `MOTION_LANGUAGE.md`, but can't scan your code or write token files.
+
+> Skill folder locations change between tool releases. If a manual path doesn't work, check your tool's docs or use `npx skills add`, which tracks the current paths.
+
 ## Use
 
-In your app's repo, ask Claude Code something like:
+In your app's repo, ask your coding agent something like:
 
 - "Define a micro-interaction language for this app"
 - "Make our animations consistent across all screens"
